@@ -26,10 +26,10 @@ await page.locator('#brz-gate-password').fill('314159');
 await page.locator('#brz-gate-form button[type="submit"]').click();
 await page.waitForFunction(()=>document.documentElement.classList.contains('brz-access-granted'));
 assert.equal(await gate.isVisible(),false);
-assert.equal(await page.evaluate(()=>E.meta.atual),'2026-11-19');
-assert.equal(await page.evaluate(()=>E.meta.gerado),'2026-11-27');
+assert.equal(await page.evaluate(()=>E.meta.atual),'2026-11-26');
+assert.equal(await page.evaluate(()=>E.meta.gerado),'2026-12-03');
 assert.equal(await page.evaluate(()=>E.meta.wasde_atual),'2026-11-10');
-assert.equal(await page.evaluate(()=>BUILD),'e105 · 03Dec');
+assert.equal(await page.evaluate(()=>BUILD),'e106 · 03Dec');
 assert((await page.locator('#dt').innerText()).includes('WASDE 10/11/26'));
 const wasde=await page.evaluate(()=>{
  const result={};
@@ -45,16 +45,16 @@ const wasde=await page.evaluate(()=>{
     goalBefore:wasdeGoalAtObservation(com,d.s.MUNDO.at(-2)),
     nmyGoal:E.deep.nmy_wasde[com][2026]};
  }
- result.cur26=E.deep.cur26['12'];
+ result.cur26=E.deep.cur26['13'];
  result.trendSvg=gWasde('soja');
  return result;
 });
 const expected={
- soja:{old:46130.2725,goal:46810.66,week:12,accum:17204.979,comm:33645.368},
- milho:{old:83823.96,goal:83188.93,week:12,accum:14131.326,comm:31188.599},
- trigo:{old:20411.625,goal:20411.625,week:25,accum:8777.361,comm:13148.917},
- farelo:{old:20593.0936,goal:20593.0936,week:8,accum:2357.736,comm:7553.686},
- oleo:{old:181.4369,goal:181.4369,week:8,accum:13.422,comm:40.795}
+ soja:{old:46130.2725,goal:46810.66,week:13,accum:18516.232,comm:35072.442},
+ milho:{old:83823.96,goal:83188.93,week:13,accum:15104.398,comm:32513.652},
+ trigo:{old:20411.625,goal:20411.625,week:26,accum:8922.883,comm:13985.078},
+ farelo:{old:20593.0936,goal:20593.0936,week:9,accum:2738.645,comm:7871.395},
+ oleo:{old:181.4369,goal:181.4369,week:9,accum:15.173,comm:42.237}
 };
 const near=(a,b,msg)=>assert(Math.abs(a-b)<0.0005,msg+' '+a+' vs '+b);
 for(const [com,e] of Object.entries(expected)){
@@ -62,7 +62,7 @@ for(const [com,e] of Object.entries(expected)){
  assert.equal(d.released,1,'duplicate WASDE '+com);
  assert.equal(d.now[0],'2026-11-10');
  assert.equal(d.latest[0],'2026-11-10');
- assert.equal(d.date,'2026-11-19','latest FAS date '+com);
+ assert.equal(d.date,'2026-11-26','latest FAS date '+com);
  assert.equal(d.week,e.week);
  near(d.old[1],e.old,'October preserved '+com);
  near(d.now[1],e.goal,'Nov target '+com);
@@ -73,8 +73,8 @@ for(const [com,e] of Object.entries(expected)){
  near(d.comm,e.comm,'FAS commitment '+com);
  near(d.curPct,e.comm/e.goal*100,'current commitment % '+com);
 }
-assert.equal(wasde.cur26,71.9,'percentile cached soy 2026/27');
-assert(wasde.trendSvg.includes('71,9%'),'historical WASDE chart latest point should show revised program %');
+assert.equal(wasde.cur26,74.9,'percentile cached soy 2026/27');
+assert(wasde.trendSvg.includes('74,9%'),'historical WASDE chart latest point should show revised program %');
 // Não mudar metas retroativamente em observações históricas.
 const prior=await page.evaluate(()=>{
  const r=E.dados.soja.s.MUNDO.find(x=>x[0]==='2026-10-22');
@@ -87,7 +87,7 @@ assert.equal(await page.evaluate(()=>Object.keys(__SAVED__.cards).length),88);
 // Regressão: cards originalmente serializados em semana 7 da soja,
 // semana 21 do trigo e semana 4 do óleo devem renderizar a última semana oficial.
 // A migração jamais deve congelar week 7/4/21 num snapshot antigo.
-for(const [com,week] of Object.entries({soja:12,milho:12,trigo:25,farelo:8,oleo:8})){
+for(const [com,week] of Object.entries({soja:13,milho:13,trigo:26,farelo:9,oleo:9})){
   await page.evaluate(com=>show('scr-'+com),com);
   const state=await page.evaluate(com=>{
     const grid=document.getElementById('g-'+com);
@@ -104,27 +104,27 @@ await page.evaluate(()=>show('scr-soja'));
 // Curvas multi-MY não podem tratar UNKNOWN como compras de outros destinos.
 const comparison=await page.evaluate(()=>{
  const C=window.BRZChinaNonChina;
- const now=C.seriesAt(2026,12),old=C.seriesAt(2025,12),missing=C.seriesAt(2021,12);
+ const now=C.seriesAt(2026,13),old=C.seriesAt(2025,13),missing=C.seriesAt(2021,13);
  return {now,old,missing,years:C.defaultConfig().compare};
 });
-near(comparison.now.china,17296.99,'soja China semana 12');
-near(comparison.now.other,11392.228,'soja não-China semana 12');
-near(comparison.now.unknown,4956.15,'soja UNKNOWN separado');
-near(comparison.now.total,33645.368,'commitment soja semana 12');
+near(comparison.now.china,18312.837,'soja China semana 13');
+near(comparison.now.other,12074.105,'soja não-China semana 13');
+near(comparison.now.unknown,4685.5,'soja UNKNOWN separado');
+near(comparison.now.total,35072.442,'commitment soja semana 13');
 near(comparison.now.china+comparison.now.other+comparison.now.unknown,comparison.now.total,'reconciliação china/outros/unknown');
-near(comparison.now.otherPct,33.859721789935556,'share não-China do total');
-assert(Number.isFinite(comparison.old.other),'MY anterior com dados na semana 12');
+near(comparison.now.otherPct,34.426188515758334,'share não-China do total');
+assert(Number.isFinite(comparison.old.other),'MY anterior com dados na semana 13');
 assert(comparison.missing===null||Number.isFinite(comparison.missing.total),'MY antigo sem interpolação de faltantes');
 assert.deepEqual(comparison.years,[2025],'comparador inicial: último MY');
 const compareCard=page.locator('[data-card="cnnoncommit|soja"]');
 assert.equal(await compareCard.count(),1,'único card novo');
 assert(await compareCard.locator('svg[data-cnnon-graph]').isVisible(),'gráfico SVG renderizado');
-assert.equal(await compareCard.locator('select[data-role="week"]').inputValue(),'12');
+assert.equal(await compareCard.locator('select[data-role="week"]').inputValue(),'13');
 assert.equal(await compareCard.locator('select[data-role="metric"]').inputValue(),'volume');
 assert.equal(await compareCard.locator('circle[data-cnnon-point="2026-china"]').count(),1);
 assert.equal(await compareCard.locator('circle[data-cnnon-point="2026-other"]').count(),1);
 assert.equal(await compareCard.locator('circle[data-cnnon-point="2025-china"]').count(),1);
-assert((await compareCard.locator('.china-metrics').innerText()).includes('11,4'));
+assert((await compareCard.locator('.china-metrics').innerText()).includes('12,1'));
 const dims=await compareCard.evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}));
 assert(dims.width>600,'card em duas colunas: '+dims.width);
 assert(dims.height<650,'card compacto, altura não exagerada: '+JSON.stringify(dims));
@@ -170,7 +170,7 @@ await page.mouse.move(hoverRect.x-20,hoverRect.y-20);
 assert.equal(await tt.isVisible(),false,'tooltip fecha ao retirar mouse');
 await svgHover.focus();
 await svgHover.press('ArrowLeft');
-assert((await tt.innerText()).includes('Semana 11'),'navegação acessível por teclado');
+assert((await tt.innerText()).includes('Semana 12'),'navegação acessível por teclado');
 await svgHover.press('Escape');
 assert.equal(await tt.isVisible(),false,'Escape fecha tooltip');
 assert.equal(await compareCard.locator('[data-cnnon-kpi]').count(),0,'não depender de HTML legado dos cards');
@@ -186,9 +186,9 @@ assert.equal(await compareCard.locator('path[data-cnnon-series="2025-china"]').c
 await compareCard.locator('select[data-role="week"]').selectOption('7');
 assert.equal(await compareCard.locator('select[data-role="week"]').inputValue(),'7','corte até semana 7');
 assert.equal(await compareCard.locator('circle[data-cnnon-point="2026-china"]').count(),1);
-await compareCard.locator('select[data-role="week"]').selectOption('12');
+await compareCard.locator('select[data-role="week"]').selectOption('13');
 await compareCard.locator('select[data-role="metric"]').selectOption('share');
-assert((await compareCard.locator('.china-metrics').innerText()).includes('33,9%'),'modo share');
+assert((await compareCard.locator('.china-metrics').innerText()).includes('34,4%'),'modo share');
 await compareCard.locator('input[data-compare-year="2024"]').check();
 assert.equal(await compareCard.locator('circle[data-cnnon-point="2024-other"]').count(),1);
 assert.equal(await compareCard.locator('input[data-compare-year="2024"]').isChecked(),true);
@@ -201,36 +201,37 @@ await page.evaluate(()=>show('scr-soja'));
 const restored=page.locator('[data-card="cnnoncommit|soja"]');
 assert.equal(await restored.locator('select[data-role="metric"]').inputValue(),'share','share persistente');
 assert.equal(await restored.locator('input[data-compare-year="2024"]').isChecked(),true,'ano persistente');
-assert.equal(await restored.locator('select[data-role="week"]').inputValue(),'12');
+assert.equal(await restored.locator('select[data-role="week"]').inputValue(),'13');
 await restored.locator('.mini.rst').click();
 assert.equal(await restored.locator('select[data-role="metric"]').inputValue(),'volume','reset de metric');
 assert.equal(await restored.locator('input[data-compare-year="2024"]').isChecked(),false,'reset de ano');
 const soyCard=page.locator('[data-card="netsafra|soja"]');
 // Um cartão antigo pode preservar seleção manual nesta build; exercer explicitamente a semana corrente antes do teste.
-await soyCard.locator('select[data-role="week"]').selectOption('12');
-assert.equal(await soyCard.locator('select[data-role="week"]').inputValue(),'12');
+await soyCard.locator('select[data-role="week"]').selectOption('13');
+assert.equal(await soyCard.locator('select[data-role="week"]').inputValue(),'13');
 await soyCard.locator('select[data-role="week"]').selectOption('7');
 assert.equal(await soyCard.locator('select[data-role="week"]').inputValue(),'7','navegação histórica manual preservada');
-await soyCard.locator('select[data-role="week"]').selectOption('12');
-assert.equal(await soyCard.locator('select[data-role="week"]').inputValue(),'12','retorno à semana oficial');
+await soyCard.locator('select[data-role="week"]').selectOption('13');
+assert.equal(await soyCard.locator('select[data-role="week"]').inputValue(),'13','retorno à semana oficial');
 await page.locator('#topmenu button[data-go="scr-vendas"]').click();
 const table=page.locator('[data-card="vendsem|rep"]');
 console.log('page errors before sales table:',errors); await table.waitFor({timeout:8000});
 assert.equal(await page.locator('#g-vendas .vtab').count(),1);
-// Dow Jones 26Nov: pending all-MY consensus, while last USDA/FAS actual stays at 19Nov.
+// Dow Jones 26Nov: official actuals and all-MY consensus share report week.
 assert.equal(await table.getAttribute('data-est-week'),'2026-11-26','forecast belongs to correct future week');
 for(const [com,range] of Object.entries({trigo:'300-600',milho:'500-1750',soja:'500-1600',farelo:'250-500',oleo:'0-10'})){
  assert.equal(await table.locator('[data-est="'+com+'-comb"]').innerText(),range,'Dow Jones combined interval: '+com);
  assert.equal(await table.locator('[data-est="'+com+'-nc"]').count(),0,'no fabricated next MY estimate: '+com);
 }
-assert((await table.locator('.vend-note').innerText()).includes('ainda sem resultado oficial'),'pending status must be visible');
-assert((await table.locator('.p-card-s').innerText()).includes('19/11/26'),'actuals must retain their report date');
+assert(!(await table.locator('.vend-note').innerText()).includes('ainda sem resultado oficial'),'report no longer pending');
+assert((await table.locator('.p-card-s').innerText()).includes('26/11/26'),'actual report date');
 const forecast=await page.evaluate(()=>E.deep.vendEst['2026-11-26']);
 assert.deepEqual(forecast.soja.comb,[500,1600],'week Nov26 forecast stored');
 assert.deepEqual(forecast.milho.comb,[500,1750],'corn range stored');
 assert.deepEqual(await page.evaluate(()=>E.deep.vendEst['2026-11-12'].soja.comb),[1000,1500],'prior Dow Jones week preserved');
 assert.equal(await page.evaluate(()=>E.deep.vendEst['2026-11-19']),undefined,'no invented estimate for Nov19');
-assert.equal(await page.evaluate(()=>E.deep.vendActual['2026-11-26']),undefined,'must not fabricate official sales');
+assert.equal(await page.evaluate(()=>E.deep.vendActual['2026-11-26'].soja.cy),1427.074,'official current sales');
+assert.equal(await page.evaluate(()=>E.deep.pendingFas_2026_11_26.actuals_loaded),true,'pending closed');
 assert.equal(await page.evaluate(()=>E.deep.vendActual['2026-10-29'].soja.cy),1456.12,'prior FAS preserved');
 assert.equal(await page.evaluate(()=>E.deep.vendActual['2026-11-05'].soja.cy),1154.772,'soy weekly');
 assert.equal(await page.evaluate(()=>E.deep.vendActual['2026-11-05'].milho.nc),594.36,'corn next MY');
@@ -240,20 +241,23 @@ assert.equal(await page.evaluate(()=>E.deep.expectations_vs_actual_2026_11_05.mi
 assert.equal(await page.evaluate(()=>E.dados.soja.s.Germany.find(r=>r[0]==='2026-10-29')[3]),116,'German revised');
 assert.equal(await page.evaluate(()=>E.dados.soja.s.Netherlands.find(r=>r[0]==='2026-10-29')[3]),201.3,'Dutch revised');
 assert.equal(await page.evaluate(()=>E.deep.weeklyHighlights['2026-11-05'].soja.china_switched_from_unknown),246,'switched is reclassification');
-const nowActual=await page.evaluate(()=>({world:Object.fromEntries(['trigo','milho','soja','farelo','oleo'].map(com=>[com,E.dados[com].s.MUNDO.at(-1)])),official:E.deep.official_2026_11_19,prior:E.deep.official_2026_11_12,expectations:E.deep.expectations_vs_actual_2026_11_12,switched:E.deep.nar.find(r=>r[0]==='2026-11-19')[3]}));
+const nowActual=await page.evaluate(()=>({world:Object.fromEntries(['trigo','milho','soja','farelo','oleo'].map(com=>[com,E.dados[com].s.MUNDO.at(-1)])),official:E.deep.official_2026_11_26,prior:E.deep.official_2026_11_19,expectations:E.deep.expectations_vs_actual_2026_11_26,switched:E.deep.nar.find(r=>r[0]==='2026-11-26')[3]}));
 for(const [com,row] of Object.entries(nowActual.world)){
  near(row[3]+row[4],nowActual.official[com].comm,'commitment exact '+com);
- assert.equal(row[0],'2026-11-19','report date '+com);
+ assert.equal(row[0],'2026-11-26','report date '+com);
 }
-near(nowActual.prior.soja.accum,15741.937,'prior soybean XLSX precision');
-near(nowActual.prior.milho.out,16322.754,'prior corn XLSX precision');
-near(nowActual.official.milho.cy,1927.879,'corn current MY');
+near(nowActual.prior.soja.accum,17204.979,'prior soybean XLSX precision');
+near(nowActual.prior.milho.out,17057.273,'prior corn XLSX precision');
+near(nowActual.official.milho.cy,1325.053,'corn current MY');
 near(nowActual.official.milho.nc,0,'corn next MY');
-near(nowActual.official.soja.cy,755.816,'soy week12');
-near(nowActual.official.farelo.nc,3.068,'meal new MY positive');
-near(nowActual.official.oleo.cy,0.258,'soy oil sales');
-assert.equal(nowActual.expectations.soja.within,false,'soja ligeiramente acima do consenso');
-assert.equal(nowActual.expectations.farelo.within,false,'farelo abaixo do consenso');
+near(nowActual.official.soja.cy,1427.074,'soy week13');
+near(nowActual.official.farelo.nc,0.021,'meal new MY positive');
+near(nowActual.official.oleo.cy,1.442,'soy oil sales');
+assert.equal(nowActual.expectations.soja.within,true,'soja dentro');
+assert.equal(nowActual.expectations.trigo.within,false,'trigo acima');
+near(nowActual.official.trigo.nc,25.658,'trigo next MY');
+near(nowActual.expectations.trigo.actual_comb,861.819,'combined wheat');
+assert.equal(nowActual.expectations.farelo.within,true,'farelo dentro');
 assert.equal(nowActual.expectations.milho.within,true,'milho dentro do consenso');
 assert.equal(nowActual.switched,null,'UNKNOWN para China não inferido sem Weekly Highlights');
 
@@ -270,7 +274,7 @@ assert(html.startsWith('<!DOCTYPE html>'));
 assert(html.includes('window.E')&&html.includes('window.__SAVED__'));
 assert(html.includes('china-nonchina')&&html.includes('data-cnnon-graph'),'gráfico China/Não-China deve permanecer no HTML exportado');
 assert(html.includes('cnnoncommit|soja'),'novo card no HTML exportado');
-assert(html.includes('eua-data-e104')&&html.includes('eua-estimates-2026-11-26')&&html.includes('2026-11-26'),'pending Nov26 estimates in exported HTML');
+assert(html.includes('eua-data-e106')&&html.includes('eua-estimates-2026-11-26')&&html.includes('2026-11-26'),'Nov26 actuals and estimates in exported HTML');
 assert(html.includes('brz-cnnon-e101-style'),'estilos novos embutidos no HTML exportado');
 assert(html.includes('data-cnnon-crosshair-x'),'crosshair exportado junto ao gráfico');
 assert(!html.includes('id="brz-access-gate"'));
