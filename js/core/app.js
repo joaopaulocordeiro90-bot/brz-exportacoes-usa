@@ -2011,7 +2011,7 @@ function baixar(el,tit,cwArg,chArg){
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
 }
 
-const BUILD='e103 · 19Nov';
+const BUILD='e104 · 03Dec';
 let LOGO_URL='';
 try{const _b64=null; }catch(e){}
 function _mkLogoUrl(){try{const b64=LOGO_HREF.split(',')[1];const bin=atob(b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([u8],{type:'image/png'}));}catch(e){return LOGO_HREF;}}
@@ -2659,7 +2659,12 @@ window.gerarVendTexto=function(card){
   const olMini=Math.abs(ol.v.atual||0)<10;
   const olTxt=olMini?(()=>{let r1=Math.round((ol.v.atual||0)*10)/10;if(r1===0)r1=0;return NF(r1,1);})():f0b(ol.v.atual);
   let pOl=ol.estComb?combSales('\u00d3leo de soja',ol,1):('\u00d3leo de soja: '+olTxt+' mil t na semana'+(ol.cls?', '+clsTxt[ol.cls]:'')+'.');
-  if(hi&&hi.oleo)pOl+=' Canadá respondeu por '+NF(hi.oleo.net_destinations.Canada,1)+' mil t das vendas.';
+  if(hi&&hi.oleo){
+    const nd=hi.oleo.net_destinations||{};
+    if(Number.isFinite(nd.Canada)&&nd.Canada>0)pOl+=' Canadá respondeu por '+NF(nd.Canada,1)+' mil t das vendas.';
+    else if(Number.isFinite(nd.Mexico)&&nd.Mexico>0)pOl+=' México somou '+NF(nd.Mexico,1)+' mil t em vendas líquidas.';
+    if(Number.isFinite(nd.Canada)&&nd.Canada<0)pOl+=' O Canadá registrou redução líquida de '+NF(Math.abs(nd.Canada),1)+' mil t.';
+  }
   // milho e trigo
   const mi=dados['milho'],tg=dados['trigo'];
   let pMT='Milho e trigo: '+(mi.estComb?combSales('Milho',mi).replace(/^Milho: /,''):('O milho somou '+f0b(mi.v.atual)+' mil toneladas'+(mi.cls?', '+clsTxt[mi.cls]+est2txt(mi.est):'')
@@ -2671,8 +2676,11 @@ window.gerarVendTexto=function(card){
     const co=hi.milho,wh=hi.trigo;
     if(co.my_high&&Number.isFinite(co.mexico_net))
       pMT+=' O milho registrou a maior venda líquida do MY, com '+f0b(co.mexico_net)+' mil t para o México.';
-    else if(Number.isFinite(co.net_destinations?.Unknown)&&Number.isFinite(co.net_destinations?.Mexico))
-      pMT+=' No milho, Unknown e México lideraram as vendas.';
+    else if(co.net_destinations&&Object.keys(co.net_destinations).length>=2){
+      const ranked=Object.entries(co.net_destinations).filter(([_,v])=>Number.isFinite(v)&&v>0).sort((a,b)=>b[1]-a[1]).slice(0,2);
+      const labels={Mexico:'México',Colombia:'Colômbia',Unknown:'UNKNOWN',Japan:'Japão',South_Korea:'Coreia do Sul'};
+      if(ranked.length===2)pMT+=' No milho, '+ranked.map(([name])=>labels[name]||name).join(' e ')+' lideraram as vendas líquidas.';
+    }
     else if(Number.isFinite(co.net_destinations?.Mexico))
       pMT+=' O México respondeu por '+f0b(co.net_destinations.Mexico)+' mil t das vendas de milho.';
     if(wh.my_low)pMT+=' O trigo registrou a menor venda líquida da temporada.';
