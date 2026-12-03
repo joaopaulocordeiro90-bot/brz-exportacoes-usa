@@ -1,4 +1,4 @@
-/* Regressão independente de Supabase: e105 Dow Jones estimativas rebase para e106 com FAS nova semana. */
+/* Regressão independente de Supabase: e106 USDA/FAS rebase para e107 com nova semana. */
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -27,14 +27,14 @@ const prior=await page.evaluate(()=>{
  saveState();
  return {build:BUILD,old:window.__SAVED__.cards['netsafra|soja'],count:Object.keys(window.__SAVED__.cards).length};
 });
-assert.equal(prior.build,'e105 · 03Dec');
+assert.equal(prior.build,'e106 · 03Dec');
 assert(prior.old.html.includes('OLD DATA'));
 let upgraded=false;
 await page.route('**/js/core/app.js',async route=>{
  const response=await route.fetch();let s=await response.text();
- assert(s.includes("const BUILD='e105 · 03Dec';"));
- s=s.replace("const BUILD='e105 · 03Dec';","const BUILD='e106 · 10Dec';");
- s="E.meta.atual='2026-11-26';\n"+s;
+ assert(s.includes("const BUILD='e106 · 03Dec';"));
+ s=s.replace("const BUILD='e106 · 03Dec';","const BUILD='e107 · 10Dec';");
+ s="E.meta.atual='2026-12-03';\n"+s;
  upgraded=true;
  await route.fulfill({response,body:s});
 });
@@ -60,8 +60,8 @@ assert.equal(after.sub,'Subtítulo personalizado');
 assert.equal(after.fontsize,'22px');
 assert(after.hasSvg);
 assert.equal(after.frozen,false);
-assert.equal(after.dataAtual,'2026-11-26');
-assert.equal(after.sourceBuild,'e106 · 10Dec');
+assert.equal(after.dataAtual,'2026-12-03');
+assert.equal(after.sourceBuild,'e107 · 10Dec');
 assert(after.count>=prior.count);
 assert.deepEqual(errors,[]);
 console.log('STANDALONE REBASE OK',JSON.stringify({count:after.count,build:after.sourceBuild}));
