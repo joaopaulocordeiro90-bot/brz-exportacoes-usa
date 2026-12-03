@@ -29,7 +29,7 @@ assert.equal(await gate.isVisible(),false);
 assert.equal(await page.evaluate(()=>E.meta.atual),'2026-11-19');
 assert.equal(await page.evaluate(()=>E.meta.gerado),'2026-11-27');
 assert.equal(await page.evaluate(()=>E.meta.wasde_atual),'2026-11-10');
-assert.equal(await page.evaluate(()=>BUILD),'e104 · 03Dec');
+assert.equal(await page.evaluate(()=>BUILD),'e105 · 03Dec');
 assert((await page.locator('#dt').innerText()).includes('WASDE 10/11/26'));
 const wasde=await page.evaluate(()=>{
  const result={};
@@ -217,14 +217,20 @@ await page.locator('#topmenu button[data-go="scr-vendas"]').click();
 const table=page.locator('[data-card="vendsem|rep"]');
 console.log('page errors before sales table:',errors); await table.waitFor({timeout:8000});
 assert.equal(await page.locator('#g-vendas .vtab').count(),1);
-// No Dow Jones estimates for the new week: do not carry 12Nov ranges forward.
-for(const com of ['trigo','milho','soja','farelo','oleo']){
-  assert.equal(await table.locator('[data-est="'+com+'-comb"]').count(),0,'no combined estimates on 19Nov: '+com);
-  assert.equal(await table.locator('[data-est="'+com+'-cy"]').innerText(),'—','new consensus not provided: '+com);
+// Dow Jones 26Nov: pending all-MY consensus, while last USDA/FAS actual stays at 19Nov.
+assert.equal(await table.getAttribute('data-est-week'),'2026-11-26','forecast belongs to correct future week');
+for(const [com,range] of Object.entries({trigo:'300-600',milho:'500-1750',soja:'500-1600',farelo:'250-500',oleo:'0-10'})){
+ assert.equal(await table.locator('[data-est="'+com+'-comb"]').innerText(),range,'Dow Jones combined interval: '+com);
+ assert.equal(await table.locator('[data-est="'+com+'-nc"]').count(),0,'no fabricated next MY estimate: '+com);
 }
-const savedEst=await page.evaluate(()=>E.deep.vendEst['2026-11-12']);
-assert.deepEqual(savedEst.soja.comb,[1000,1500],'prior Dow Jones week preserved');
-assert.equal(await page.evaluate(()=>E.deep.vendEst['2026-11-19']),undefined,'no invented estimate for 19Nov');
+assert((await table.locator('.vend-note').innerText()).includes('ainda sem resultado oficial'),'pending status must be visible');
+assert((await table.locator('.p-card-s').innerText()).includes('19/11/26'),'actuals must retain their report date');
+const forecast=await page.evaluate(()=>E.deep.vendEst['2026-11-26']);
+assert.deepEqual(forecast.soja.comb,[500,1600],'week Nov26 forecast stored');
+assert.deepEqual(forecast.milho.comb,[500,1750],'corn range stored');
+assert.deepEqual(await page.evaluate(()=>E.deep.vendEst['2026-11-12'].soja.comb),[1000,1500],'prior Dow Jones week preserved');
+assert.equal(await page.evaluate(()=>E.deep.vendEst['2026-11-19']),undefined,'no invented estimate for Nov19');
+assert.equal(await page.evaluate(()=>E.deep.vendActual['2026-11-26']),undefined,'must not fabricate official sales');
 assert.equal(await page.evaluate(()=>E.deep.vendActual['2026-10-29'].soja.cy),1456.12,'prior FAS preserved');
 assert.equal(await page.evaluate(()=>E.deep.vendActual['2026-11-05'].soja.cy),1154.772,'soy weekly');
 assert.equal(await page.evaluate(()=>E.deep.vendActual['2026-11-05'].milho.nc),594.36,'corn next MY');
@@ -264,7 +270,7 @@ assert(html.startsWith('<!DOCTYPE html>'));
 assert(html.includes('window.E')&&html.includes('window.__SAVED__'));
 assert(html.includes('china-nonchina')&&html.includes('data-cnnon-graph'),'gráfico China/Não-China deve permanecer no HTML exportado');
 assert(html.includes('cnnoncommit|soja'),'novo card no HTML exportado');
-assert(html.includes('eua-data-e103')&&html.includes('eua-data-e104')&&html.includes('2026-11-19'),'FAS 19Nov in exported HTML');
+assert(html.includes('eua-data-e104')&&html.includes('eua-estimates-2026-11-26')&&html.includes('2026-11-26'),'pending Nov26 estimates in exported HTML');
 assert(html.includes('brz-cnnon-e101-style'),'estilos novos embutidos no HTML exportado');
 assert(html.includes('data-cnnon-crosshair-x'),'crosshair exportado junto ao gráfico');
 assert(!html.includes('id="brz-access-gate"'));
