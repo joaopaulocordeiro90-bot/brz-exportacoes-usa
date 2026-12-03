@@ -158,6 +158,11 @@
    "path": "data/patches/eua-data-e104.js"
   },
   {
+   "open_mod": "<script id=\"eua-estimates-2026-11-26\" src=\"data/patches/eua-estimates-2026-11-26.js\">",
+   "open": "<script id=\"eua-estimates-2026-11-26\">",
+   "path": "data/patches/eua-estimates-2026-11-26.js"
+  },
+  {
    "open_mod": "<script id=\"brz-china-nonchina\" src=\"js/modules/china-nonchina.js\">",
    "open": "<script id=\"brz-china-nonchina\">",
    "path": "js/modules/china-nonchina.js"
