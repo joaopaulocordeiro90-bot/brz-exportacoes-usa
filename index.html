@@ -125,12 +125,13 @@
     "vendas_estimativas": "E.deep.vendEst[<data ISO>] aceita cy:[min,max], nc:[min,max] e comb:[min,max] por commodity. __combined:true continua válido quando TODAS as commodities vêm apenas com faixa total. O modo misto permite split em algumas linhas e comb em outras; comb ocupa Corrente/Total* e Nova fica em travessão. A tabela usa rótulos semânticos Corrente/Nova porque trigo, soja/milho e farelo/óleo viram o MY em datas diferentes. O comentário compara corrente+nova contra comb. As células seguem contenteditable e _vendRestore preserva edições. Nunca inventar split por safra."
   },
   "last_build": {
-    "id": "e106",
-    "data": "2026-12-03",
-    "hash_prefix": "sha256[:16] informado na entrega",
-    "resumo": "USDA/FAS CWR de 26/11 incorporado com as expectativas Dow Jones já registradas; cinco commodities, MY, destinos monitorados, embarques, commitment, histórico e WASDE preservados."
+    "id": "e107",
+    "data": "2026-12-28",
+    "hash_prefix": "ver docs/SHA256SUMS.txt",
+    "resumo": "WASDE-678 de 10/12/2026 incorporado para as cinco commodities; soja +544,310 kt, milho -2540,120 kt, trigo/farelo/óleo estáveis. FAS de 26/11 e consenso preservados."
   },
   "build_log": [
+    "e107 (28Dec): WASDE-678 de 10/12; soja 47.354,970 kt, milho 80.648,810 kt, trigo 20.411,625 kt, farelo 20.593,0936 kt e óleo 181,4369 kt. Reconciliado com tabelas mundiais, atualizados programas, commitment relativo e sazonalidade; não altera séries FAS de 26/11.",
     "e106 (03Dec): USDA/FAS 26/11; cinco commodities, 237 destinos auditados, consenso e105 preservado, realizados e commitment atualizados. Sem inferir switched de UNKNOWN.",
     "e105 (03Dec): Dow Jones 26/11, faixas combinadas trigo 300–600, milho 500–1750, soja 500–1600, farelo 250–500 e óleo 0–10 mil t. Apresentar na tabela já existente com indicadores de resultados pendentes; última semana oficial continua 19/11. Sem duplicar realizados ou antecipar MY.",
     "e104 (03Dec): CWR 19/11 com 0,001 mil t e liberação FAS 27/11; vendas por MY, destinos, commitment e embarques de cinco commodities. Consenso Dow Jones da semana não recebido; não copiar a semana anterior. Switched UNKNOWN→China indisponível sem Weekly Highlights.",
@@ -192,9 +193,9 @@
   "pending": [
     "[e93] Base sem semana inteira faltando nas safras exibidas. Buracos permanentes: trigo 07/07/2022 e 18/08/2022 (USDA não publicou detalhe por país). Safra seguinte por destino vazia só em 01/06/2023.",
     "[e89] Decidir regra para destino ausente do relatório semanal (167 ausências isoladas): hoje fica null; o USDA lista todos os destinos com venda ou embarque na safra, então ausência equivale a zero.",
-    "[e88] Próxima leitura: CWR da semana encerrada em 29/10/2026 e consenso pré-release; o quadro da semana e os cartões recalculam sozinhos.",
+    "[e107] Atualizar os CWR oficiais subsequentes a 26/11/2026, e os respectivos consensos pré-release e Weekly Highlights quando fornecidos. WASDE vigente: 10/12/2026.",
     "[e88] Abrir o Excel da base completa uma vez no Microsoft Excel (validado em openpyxl e LibreOffice).",
-    "[e86 WEEKLY HIGHLIGHTS] Ausente o relatório narrativo semanal encerrado em 22/10. Switched de UNKNOWN para China não pode ser inferido apenas do saldo por país; deixar null. PDF publicado com arredondamento de 0,1 mil t, tolerar diferenças país×mundo de até 0,3 mil t.",
+    "[e106 WEEKLY HIGHLIGHTS] Sem Weekly Highlights de 19/11 e 26/11; switched UNKNOWN→China não aferível por CWR. Manter null.",
     "[e75] O share do país usa apenas destinos monitorados no painel; país/semana sem observação permanece null. Não confundir share compromisso por destino com participação nas vendas líquidas da semana.",
     "[SWITCHED 15/10] Falta Weekly Highlights Report da semana 15/10 para confirmar transferências UNKNOWN→China; gSwitched exibe como dado indisponível, jamais como zero. China net e embarques do Country Detail são oficiais.",
     "[EXPECTATIVAS 08/10] Farelo 2026/27: fonte Barchart 15/10 publica intervalo inconsistente 200–60 mil t; manter sem valor até a confirmação documental do consenso real. Não inferir 200–600.",
@@ -205,7 +206,7 @@
     "[LAYOUT] e68 restaurou grupos por safra; se consenso combinado se repetir, preservá-lo como faixa conjunta mesmo com colunas MY explícitas. NÃO dividir sem fonte.",
     "[CONSENSO 27/28] Verificar faixas desagregadas ao receber fonte específica. Em 01/10/2026 só há faixa combinada confirmada, por isso n/d na coluna da safra seguinte. Não substituir por zero nem por range conjectural."
   ],
-  "latest_build": "e100 · 11Nov",
+  "latest_build": "e107 · 28Dec",
   "pending_2026_10_22": "CONCLUÍDO: Weekly Highlights de 22/10 recebido e switched Unknown→China=255 kt validado. Weekly Highlights 15/10 segue pendente.",
   "padrao_brz_safra": {
     "modelo": "BRZ SAFRA s32 (04/11/2026)",
@@ -225,7 +226,7 @@
 <header class="topnav">
   <div class="brand"><b>BRZ</b><span>Exportações Americanas · USDA ESR</span></div>
   <nav class="topmenu" id="topmenu"><button data-go="scr-menu" class="active">Inicial</button><button data-go="scr-soja" class="">Soja</button><button data-go="scr-farelo">Farelo de soja</button><button data-go="scr-oleo">Óleo de soja</button><button data-go="scr-milho">Milho</button><button data-go="scr-trigo">Trigo</button><button data-go="scr-vendas">Vendas Semanais</button><button data-go="scr-base">Base</button><button data-go="scr-opcoes" class="">Opções</button></nav>
-  <span class="hint" id="dt">dados até 29/out/2026 · release 05/11 · WASDE 10/11/26 · e100 · 11Nov</span>
+  <span class="hint" id="dt">dados até 26/nov/2026 · release 03/12 · WASDE 10/12/26 · e107 · 28Dec</span>
 <button id="gear" title="Ativar/desativar modo edição" class="">⚙ Edição</button>
   <div class="lang-switch" id="lang-switch" role="group" aria-label="Idioma">
     <button type="button" class="active" data-lang="pt-BR" title="Português (Brasil)" aria-label="Português (Brasil)" aria-pressed="true">
@@ -301,7 +302,7 @@
   <div class="opt-wrap">
     <div class="opt-card"><h3>Snapshot do aplicativo</h3>
       <p>Gera um novo HTML autocontido com o estado atual (títulos editados inclusos). O arquivo funciona offline, inclusive o modo dinâmico.</p>
-      <div class="opt-row"><button class="b-save" id="op-save">💾 SALVAR</button><button class="b-exp" id="op-export">⬇ EXPORTAR</button><button id="op-clear" title="Apaga o salvamento local desta máquina e recarrega no padrão da build" style="background:#fff;color:#B91C1C;border-color:#FCA5A5">🗑 Limpar salvamento</button><span style="font:500 11px var(--font);color:var(--g500)" id="op-build">BUILD e75 · 22Out</span></div>
+      <div class="opt-row"><button class="b-save" id="op-save">💾 SALVAR</button><button class="b-exp" id="op-export">⬇ EXPORTAR</button><button id="op-clear" title="Apaga o salvamento local desta máquina e recarrega no padrão da build" style="background:#fff;color:#B91C1C;border-color:#FCA5A5">🗑 Limpar salvamento</button><span style="font:500 11px var(--font);color:var(--g500)" id="op-build">BUILD e107 · 28Dec</span></div>
       <p id="opt-status" style="margin:8px 0 0;font:500 10.5px var(--font);color:var(--g500)">Último salvamento: 22/10/2026, 10:35:44</p>
     </div>
     <div class="opt-card"><h3>Dados</h3>
@@ -318,7 +319,7 @@
       </div>
     </div>
     <div class="opt-card"><h3>Fonte e método</h3>
-      <p>séries semanais incorporadas do USDA-FAS Export Sales (jan/2022 → 08/10/2026), em múltiplos formatos, parseadas e validadas por âncoras oficiais e reconciliação contábil. Camada 1990–2026 da soja via série histórica mundial. Unidade: mil t. MYs: soja/milho set–ago · farelo/óleo out–set · trigo jun–mai.</p>
+      <p>séries semanais incorporadas do USDA-FAS Export Sales (jan/2022 → 26/11/2026), em múltiplos formatos, parseadas e validadas por âncoras oficiais e reconciliação contábil. Camada 1990–2026 da soja via série histórica mundial. Unidade: mil t. MYs: soja/milho set–ago · farelo/óleo out–set · trigo jun–mai.</p>
     </div>
   </div>
 </div>
@@ -333,7 +334,7 @@
     </div>
     <div class="hscroll" id="db-hscroll"><div></div></div>
     <div class="dbwrap" id="db-scroll"><table class="db" id="db-table"></table></div>
-    <div class="db-note">Base derivada de séries semanais USDA-FAS ESR (jan/2022 → 08/10/2026) · unidade: mil t · somente leitura; a edição vive nos parsers, não aqui.</div>
+    <div class="db-note">Base derivada de séries semanais USDA-FAS ESR (jan/2022 → 26/11/2026) · unidade: mil t · somente leitura; a edição vive nos parsers, não aqui.</div>
   </div>
 </div>
 <div id="toast" style="display: none;"></div>
@@ -370,6 +371,7 @@
 <script id="eua-data-e104" src="data/patches/eua-data-e104.js"></script>
 <script id="eua-estimates-2026-11-26" src="data/patches/eua-estimates-2026-11-26.js"></script>
 <script id="eua-data-e106" src="data/patches/eua-data-e106.js"></script>
+<script id="eua-wasde-2026-12-10" src="data/patches/eua-wasde-2026-12-10.js"></script>
 <script id="brz-china-nonchina" src="js/modules/china-nonchina.js"></script>
 <script id="brz-dyn-native" src="js/charts/dyn-native.js"></script>
 <script id="brz-fit" src="js/charts/fit.js"></script>
