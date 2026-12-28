@@ -168,6 +168,11 @@
    "path": "data/patches/eua-data-e106.js"
   },
   {
+   "open_mod": "<script id=\"eua-wasde-2026-12-10\" src=\"data/patches/eua-wasde-2026-12-10.js\">",
+   "open": "<script id=\"eua-wasde-2026-12-10\">",
+   "path": "data/patches/eua-wasde-2026-12-10.js"
+  },
+  {
    "open_mod": "<script id=\"brz-china-nonchina\" src=\"js/modules/china-nonchina.js\">",
    "open": "<script id=\"brz-china-nonchina\">",
    "path": "js/modules/china-nonchina.js"
