@@ -28,17 +28,18 @@ await page.waitForFunction(()=>document.documentElement.classList.contains('brz-
 assert.equal(await gate.isVisible(),false);
 assert.equal(await page.evaluate(()=>E.meta.atual),'2026-11-26');
 assert.equal(await page.evaluate(()=>E.meta.gerado),'2026-12-03');
-assert.equal(await page.evaluate(()=>E.meta.wasde_atual),'2026-11-10');
-assert.equal(await page.evaluate(()=>BUILD),'e106 · 03Dec');
-assert((await page.locator('#dt').innerText()).includes('WASDE 10/11/26'));
+assert.equal(await page.evaluate(()=>E.meta.wasde_atual),'2026-12-10');
+assert.equal(await page.evaluate(()=>BUILD),'e107 · 28Dec');
+assert((await page.locator('#dt').innerText()).includes('WASDE 10/12/26'));
 const wasde=await page.evaluate(()=>{
  const result={};
  for(const com of ['soja','milho','trigo','farelo','oleo']){
   const d=E.dados[com],old=d.wasde.find(r=>r[0]==='2026-10-09');
-  const now=d.wasde.find(r=>r[0]==='2026-11-10');
+  const nov=d.wasde.find(r=>r[0]==='2026-11-10');
+  const now=d.wasde.find(r=>r[0]==='2026-12-10');
   const actual=d.s.MUNDO.at(-1),cum=actual[3],comm=actual[3]+actual[4];
-  result[com]={latest:d.wasde.at(-1),old,now,
-    released:d.wasde.filter(x=>x[0]==='2026-11-10').length,
+  result[com]={latest:d.wasde.at(-1),old,nov,now,
+    released:d.wasde.filter(x=>x[0]==='2026-12-10').length,
     date:actual[0],week:actual[2],cum,comm,
     curPct:commitPctCtx(com).atual.v,
     goalNow:wasdeGoalAtObservation(com,actual),
@@ -50,8 +51,8 @@ const wasde=await page.evaluate(()=>{
  return result;
 });
 const expected={
- soja:{old:46130.2725,goal:46810.66,week:13,accum:18516.232,comm:35072.442},
- milho:{old:83823.96,goal:83188.93,week:13,accum:15104.398,comm:32513.652},
+ soja:{old:46130.2725,nov:46810.66,goal:47354.97,week:13,accum:18516.232,comm:35072.442},
+ milho:{old:83823.96,nov:83188.93,goal:80648.81,week:13,accum:15104.398,comm:32513.652},
  trigo:{old:20411.625,goal:20411.625,week:26,accum:8922.883,comm:13985.078},
  farelo:{old:20593.0936,goal:20593.0936,week:9,accum:2738.645,comm:7871.395},
  oleo:{old:181.4369,goal:181.4369,week:9,accum:15.173,comm:42.237}
@@ -60,21 +61,22 @@ const near=(a,b,msg)=>assert(Math.abs(a-b)<0.0005,msg+' '+a+' vs '+b);
 for(const [com,e] of Object.entries(expected)){
  const d=wasde[com];
  assert.equal(d.released,1,'duplicate WASDE '+com);
- assert.equal(d.now[0],'2026-11-10');
- assert.equal(d.latest[0],'2026-11-10');
+ assert.equal(d.now[0],'2026-12-10');
+ assert.equal(d.latest[0],'2026-12-10');
  assert.equal(d.date,'2026-11-26','latest FAS date '+com);
  assert.equal(d.week,e.week);
  near(d.old[1],e.old,'October preserved '+com);
- near(d.now[1],e.goal,'Nov target '+com);
+ near(d.nov[1],e.nov??e.goal,'November preserved '+com);
+ near(d.now[1],e.goal,'December target '+com);
  near(d.nmyGoal,e.goal,'next program reference '+com);
  near(d.goalNow,e.goal,'current graph target '+com);
- near(d.goalBefore,e.goal,'November WASDE reference in prior observation '+com);
+ near(d.goalBefore,e.nov??e.goal,'November WASDE reference in prior observation '+com);
  near(d.cum,e.accum,'FAS shipped '+com);
  near(d.comm,e.comm,'FAS commitment '+com);
  near(d.curPct,e.comm/e.goal*100,'current commitment % '+com);
 }
-assert.equal(wasde.cur26,74.9,'percentile cached soy 2026/27');
-assert(wasde.trendSvg.includes('74,9%'),'historical WASDE chart latest point should show revised program %');
+assert.equal(wasde.cur26,74.1,'percentile cached soy 2026/27');
+assert(wasde.trendSvg.includes('74,1%'),'historical WASDE chart latest point should show revised program %');
 // Não mudar metas retroativamente em observações históricas.
 const prior=await page.evaluate(()=>{
  const r=E.dados.soja.s.MUNDO.find(x=>x[0]==='2026-10-22');
@@ -275,6 +277,7 @@ assert(html.includes('window.E')&&html.includes('window.__SAVED__'));
 assert(html.includes('china-nonchina')&&html.includes('data-cnnon-graph'),'gráfico China/Não-China deve permanecer no HTML exportado');
 assert(html.includes('cnnoncommit|soja'),'novo card no HTML exportado');
 assert(html.includes('eua-data-e106')&&html.includes('eua-estimates-2026-11-26')&&html.includes('2026-11-26'),'Nov26 actuals and estimates in exported HTML');
+assert(html.includes('eua-wasde-2026-12-10')&&!html.includes('src="data/patches/eua-wasde-2026-12-10.js"'),'December WASDE embedded in offline export');
 assert(html.includes('brz-cnnon-e101-style'),'estilos novos embutidos no HTML exportado');
 assert(html.includes('data-cnnon-crosshair-x'),'crosshair exportado junto ao gráfico');
 assert(!html.includes('id="brz-access-gate"'));
