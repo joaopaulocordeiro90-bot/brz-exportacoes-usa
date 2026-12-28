@@ -112,7 +112,7 @@ function wasdeSwap(el,com){
 }
 /* Meta válida na data de cada observação FAS; somente a ÚLTIMA semana da
    safra corrente usa a meta mais recente se houve WASDE após o fechamento.
-   Assim o compromisso atual reflete o WASDE 10/11 sem reescrever
+   Assim o compromisso atual reflete o WASDE vigente sem reescrever
    percentuais históricos de semanas anteriores. */
 function wasdeGoalAtObservation(com,obs){
   const wmap=E.dados[com].wasde||[];
@@ -2011,7 +2011,7 @@ function baixar(el,tit,cwArg,chArg){
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
 }
 
-const BUILD='e106 · 03Dec';
+const BUILD='e107 · 28Dec';
 let LOGO_URL='';
 try{const _b64=null; }catch(e){}
 function _mkLogoUrl(){try{const b64=LOGO_HREF.split(',')[1];const bin=atob(b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([u8],{type:'image/png'}));}catch(e){return LOGO_HREF;}}
